@@ -1,6 +1,6 @@
-# chuanban-dsh-theme
+# chuanban-dsh-theme 船板的DSH暖纸+黑金质感增强皮肤插件
 
-> **DeepSeek Harness (DSH) 暖纸阅读与写作外观皮肤插件**  
+> **DeepSeek Harness (DSH) 船板的DSH暖纸+黑金质感增强皮肤插件**  
 > *Warm-paper & Anthropic-inspired reading theme for DeepSeek Harness — embedded Anthropic variable fonts, 80 design tokens, and cross-platform proportional scaling.*
 
 **极简介绍**：船板自用 DSH 仿 Claude Desktop 暖纸外观皮肤。通过官方主题接口将 DSH 默认的高对比工程界面替换为温润耐看的暖白纸色系、纯白浮起输入框与中西文阅读字体栈，内嵌 Anthropic Sans / Serif / Mono 三款可变字体（WOFF2 开箱即用），跨 macOS 与 Windows 双端同步支持左右纵横等比例缩放。
