@@ -244,15 +244,15 @@ ok('--dsw-menu-surface-fill = #FFFFFF', tokens['--dsw-menu-surface-fill']?.light
 ok('--dsw-specific-bubble = #F3EDE2', tokens['--dsw-specific-bubble']?.light === '#F3EDE2');
 ok('--dsw-specific-selector = #EAE4DA', tokens['--dsw-specific-selector']?.light === '#EAE4DA');
 ok('GLOBAL_CSS 含 aria-expanded="true" 锁定展开态选择器', skinSrc.includes('aria-expanded="true"'));
-ok('GLOBAL_CSS 含 _chevronOpen 下拉指示器选择器', skinSrc.includes('_chevronOpen'));
+ok('GLOBAL_CSS 含 _chevronOpen 下拉指示器选择器', injectedStyleContent.includes('_chevronOpen'));
 ok('GLOBAL_CSS 含 :active 瞬态按压加深', skinSrc.includes(':active'));
 ok('GLOBAL_CSS 含 .JZLxKW_add 输入框添加按钮三态', skinSrc.includes('.JZLxKW_add'));
-ok('GLOBAL_CSS 含 [class*="_surface_"] 下拉与浮层立体感', skinSrc.includes('[class*="_surface_"]'));
+ok('GLOBAL_CSS 含 c(surface) 下拉与浮层立体感（兼容 0.3.0 <6char>_surface 与 0.2.2 Vite）', injectedStyleContent.includes('[class*="_surface_"]') && skinSrc.includes("c('surface')"));
 ok('GLOBAL_CSS 含 #C5BCAE 浮层边框/阴影色', skinSrc.includes('#C5BCAE'));
 ok('GLOBAL_CSS 含 .kB3qhq_newSession 新建会话分层与选中行加深', skinSrc.includes('.kB3qhq_newSession'));
 ok('GLOBAL_CSS 含 md-code-block 代码块边框与顶栏', skinSrc.includes('md-code-block'));
 ok('GLOBAL_CSS 含 [data-expandable] 工具折叠行 hover/active 变色', skinSrc.includes('[data-expandable]'));
-ok('GLOBAL_CSS 含 [class*="_bubble_"]:not([role="tooltip"]) 排除 Tooltip 气泡边线', skinSrc.includes('[class*="_bubble_"]:not([role="tooltip"])'));
+ok('GLOBAL_CSS 含 c(bubble):not([role="tooltip"]) 排除 Tooltip 气泡边线', injectedStyleContent.includes('[class*="_bubble_"]):not([role="tooltip"])') && skinSrc.includes("c('bubble') + ':not([role=\"tooltip\"])"));
 ok('零 setInterval 轮询运行时开销（离场残影等效果均为 rAF 节流 MutationObserver）', !skinSrc.includes('setInterval') && skinSrc.includes('requestAnimationFrame'));
 
 console.log('[7] Phase C：流式状态栏 Claude 橙色系与鲸鱼慢速大幅摇摆（流式渐显引擎已退役，流式渲染 100% 原生）');
@@ -302,8 +302,9 @@ ok('正文阅读层包含 Anthropic Serif Web Display Light、Microsoft YaHei UI
 ok('代码字体栈包含 Anthropic Mono Web 与 Cascadia Mono 回退',
   tokens['--ds-font-family-code'].light.includes('Anthropic Mono Web') &&
   tokens['--ds-font-family-code'].light.includes('Cascadia Mono'));
-ok('正文阅读层绑定免哈希稳定类名 [class*="_markdown_"] 并穿透覆盖 --dsw-font-markdown-base',
-  skinSrc.includes('[class*="_markdown_"]') &&
+ok('正文阅读层绑定免哈希稳定类名 c(markdown) 并穿透覆盖 --dsw-font-markdown-base',
+  injectedStyleContent.includes('[class*="_markdown_"]') &&
+  skinSrc.includes("c('markdown')") &&
   skinSrc.includes('--dsw-font-markdown-base:') &&
   skinSrc.includes(':where(p, li, blockquote, td, th)'));
 ok('[cb-win-fix A] SVG 缩放包 :where() 降特异性 + 展开态 .arrowOpen 保留旋转与缩放',
@@ -354,8 +355,42 @@ ok('自定义弹出面板（ModelSelect .htuFrW_menu / ._heading_121p8_19、指�
   skinSrc.includes("[data-trigger-menu] ' + c('item')") &&
   !skinSrc.includes('[data-trigger-menu] { max-height') &&
   skinSrc.includes('--dsh-tab-hit-inline: calc(10px * var(--cb-btn-scale, 1))') &&
-  skinSrc.includes(':is([class$="_36"], [class$="_46"], [class$="_56"], [class$="_68"], [class$="_primary"]') &&
+  skinSrc.includes(':is([class$="_36"], [class$="_46"], [class$="_56"], [class$="_68"], [class$="_md"], [class$="_primary"]') &&
   skinSrc.includes("c('control') + ':has(> ' + c('indicator') + ') > ' + c('tab')"));
+
+console.log('[11] DSH 0.3.0-rc.2 漂移修复（冷蓝 Token 中和 + <6char>_<local> 全量 c() 化 + Composer 预设胶囊）');
+ok('0.3.0 新增冷蓝/深色渗出 Token 全部覆盖（brand-primary-new-color / trajectory-accent / bg-document-selection / label-primary-foreground / border-l2-darkmode-thin 等 11 项）',
+  tokens['--dsw-alias-brand-primary-new-colorprimary-new-color']?.light === '#D97757' &&
+  tokens['--dsw-alias-trajectory-accent']?.light === '#D97757' &&
+  tokens['--dsw-alias-bg-document-selection']?.light === 'rgba(217, 119, 87, 0.28)' &&
+  tokens['--dsw-alias-label-primary-foreground']?.dark === '#FFFFFF' &&
+  tokens['--dsw-alias-border-l2-darkmode-thin']?.dark === '#D6CFC2' &&
+  tokens['--dsw-alias-border-selected']?.light === '#B9AF9C' &&
+  tokens['--dsw-alias-appearance-selected-border']?.light === '#5C564A' &&
+  tokens['--dsw-alias-button-primary-dimmed']?.light === '#EFECE4' &&
+  tokens['--dsw-alias-illustration-surface']?.light === '#F1EAE0' &&
+  tokens['--dsw-alias-label-document-preview']?.light === '#38342C' &&
+  tokens['--dsw-alias-bg-mask-drop']?.dark === 'rgba(251, 249, 245, 0.78)');
+ok('模块 1/2/4/5 彻底消除仅匹配 Vite _xxx_ 的单格式规则（全面使用 c() 兼容 0.3.0 <6char>_<local> 多类名）',
+  !skinSrc.includes('[class*="_block_"]') &&
+  !skinSrc.includes('[class*="_banner_"]') &&
+  !skinSrc.includes('[class*="_row_"][data-expandable]') &&
+  !skinSrc.includes('[class*="_control_"] > [class*="_indicator_"]') &&
+  !skinSrc.includes('[class*="_bubble_"]:not([role="tooltip"])') &&
+  skinSrc.includes("c('surface') + ' > ' + c('material')") &&
+  skinSrc.includes("c('block') + ':has(> ' + c('bannerWrap') + ') {"));
+ok('0.3.0 Button className 顺序（button variant size）与 Composer 预设胶囊 / 侧栏 panelTitle / HoverCard 双端锚点补齐',
+  skinSrc.includes('[class$="_md"]') &&
+  skinSrc.includes('[class$="_sm"]') &&
+  skinSrc.includes("[data-composer-card] ' + c('seat')") &&
+  skinSrc.includes("c('panelTitle')") &&
+  skinSrc.includes('.bakhba_root') &&
+  skinSrc.includes('.KGxpjW_card') &&
+  skinSrc.includes('.ymhpQG_card') &&
+  skinSrc.includes('.iWayQW_seat') &&
+  skinSrc.includes('.A6Bq1a_panel'));
+ok('全局原生表单控件强调色统一为暖陶土（accent-color: #D97757）',
+  skinSrc.includes('accent-color: #D97757'));
 
 console.log(fail === 0 ? '\n全部 ' + pass + ' 项通过' : '\n' + fail + ' 项失败');
 process.exit(fail === 0 ? 0 : 1);

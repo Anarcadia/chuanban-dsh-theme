@@ -71,19 +71,29 @@ window.__ModuleLoader__.load({
 		  '--dsw-alias-card-fill': pair('#F7F4EE'),
 		  '--dsw-alias-card-fill-hover': pair('#F1EAE0'),
 		  '--dsw-alias-card-tile-fill': pair('rgba(253, 251, 247, 0.5)'),
+		  // 0.3.0 新增拖放遮罩、文档选区与插画表面（防深色偏好/冷蓝渗出）
+		  '--dsw-alias-bg-mask-drop': pair('rgba(251, 249, 245, 0.78)'),
+		  '--dsw-alias-bg-document-selection': pair('rgba(217, 119, 87, 0.28)'),
+		  '--dsw-alias-illustration-surface': pair('#F1EAE0'),
 
 		  // 边框（实色暖灰梯度加固——「实」的框线是 Antigravity/D143 核心思路；
 		  // 官方 CSS 已用 .5px 发丝线宽，颜色实化后即为 Claude 式清晰锐利细线）
 		  '--dsw-alias-border-l1': pair('#E2DDD2'),
 		  '--dsw-alias-border-l2': pair('#D6CFC2'),
+		  '--dsw-alias-border-l2-darkmode-thin': pair('#D6CFC2'),
 		  '--dsw-alias-border-l3': pair('#C8BFAE'),
 		  '--dsw-alias-border-l4': pair('#B9AF9C'),
+		  '--dsw-alias-border-selected': pair('#B9AF9C'),
+		  '--dsw-alias-appearance-selected-border': pair('#5C564A'),
 		  '--dsw-alias-separator-primary': pair('#E2DDD2'),
 
-		  // 品牌与强调（Anthropic 陶土）
+		  // 品牌与强调（Anthropic 陶土；0.3.0 新增 brand-primary-new-color 与 trajectory-accent 同步暖化）
 		  '--dsw-alias-brand-primary': pair('#D97757'),
+		  '--dsw-alias-brand-primary-new-colorprimary-new-color': pair('#D97757'),
+		  '--dsw-alias-trajectory-accent': pair('#D97757'),
 		  '--dsw-alias-button-primary-fill': pair('#D97757'),
 		  '--dsw-alias-button-primary-hover': pair('#C66A4C'),
+		  '--dsw-alias-button-primary-dimmed': pair('#EFECE4'),
 		  '--dsw-alias-button-info-fill': pair('#D97757'),
 		  '--dsw-alias-button-info-hover': pair('#C66A4C'),
 		  '--dsw-alias-state-business-primary': pair('#D97757'),
@@ -97,12 +107,14 @@ window.__ModuleLoader__.load({
 		  // 层级靠字号区分而非变灰——Claude Desktop 原生做法；像素实测两轮 #6 段灰
 		  // 肉眼不可辨，本轮全部拉入 #3-#4 深炭段）
 		  '--dsw-alias-label-primary': pair('#2C2B29'),
+		  '--dsw-alias-label-primary-foreground': pair('#FFFFFF'),
 		  '--dsw-alias-label-secondary': pair('#38342C'),
 		  '--dsw-alias-label-tertiary': pair('#3F3B33'),
 		  '--dsw-alias-label-caption': pair('#5C564A'),
 		  '--dsw-alias-label-dimmed': pair('#6E685C'),
 		  '--dsw-alias-label-primary-bluish': pair('#2C2B29'),
 		  '--dsw-alias-label-primary-dimmed': pair('#33302A'),
+		  '--dsw-alias-label-document-preview': pair('#38342C'),
 		  '--dsw-alias-menu-icon': pair('#38342C'),
 
 		  // 交互面（Warm Stone / Oat Ink 暖石双阶色阶，对齐 Claude Desktop 灰阶压深比）
@@ -177,7 +189,7 @@ window.__ModuleLoader__.load({
 		  '::selection { background: rgba(217, 119, 87, 0.25); }',
 		  // 微负字距（-0.01em）：西文词组凝聚成致密墨块带，强化「扎实沉稳」质感（对中文影响轻微）
 		  // 同时在 :root 与 body 声明默认 --cb-scale: 1 与按钮/弹层安全夹逼缩放比 --cb-btn-scale
-		  ':root, body { --cb-scale: 1; --cb-btn-scale: clamp(0.85, var(--cb-scale, 1), 1.36); }',
+		  ':root, body { --cb-scale: 1; --cb-btn-scale: clamp(0.85, var(--cb-scale, 1), 1.36); accent-color: #D97757; }',
 		  'body { -webkit-font-smoothing: antialiased; letter-spacing: -0.01em; }',
 		  // darwin 平台特化层中和：桌面端 CSS 对侧栏列叠了 wash 渐变（#8f89b8 紫灰 /
 		  // #7a9bf0 蓝，0.2.2 起改由 sidebar-wash-*/sidebar-tint token 驱动，token 已置
@@ -186,11 +198,10 @@ window.__ModuleLoader__.load({
 		  // 官方改名时本规则失效、无害回落平台层。
 		  '[data-platform="darwin"] [class$="_sidebarCol"], [data-platform="darwin"] ' + c('sidebarCol') + ' { background: #F1EEE7 !important; }',
 		  // 正文阅读层：Anthropic Serif 西文 + 苹方/雅黑中文（对齐 Claude Desktop 原生观感）。
-		  // 同时绑定 CSS Modules 永久稳定 local 名 [class*="_markdown_"] / [class$="_markdown"]
-		  // （对应 ui-primitives MarkdownText.module.css 的 .markdown）与局部 --dsw-font-markdown-* 变量，
-		  // 穿透子组件 `font: var(--dsw-font-markdown-base)` 简写覆盖，跨 DSH 0.2.0/0.2.1/0.2.2+ 全版本永久生效。
-		  '.XNZzAa_root, .XNZzAa_body, [class*="_markdown_"], [class$="_markdown"] { --dsw-font-family: ' + FONT_READING + ' !important; --dsw-font-markdown-base: var(--dsh-content-font-size, 14px) / calc(24px + var(--dsh-content-font-delta, 0px)) ' + FONT_READING + ' !important; --dsw-font-markdown-base-font-family: ' + FONT_READING + ' !important; --dsw-font-markdown-base-strong: 600 var(--dsh-content-font-size, 14px) / calc(24px + var(--dsh-content-font-delta, 0px)) ' + FONT_READING + ' !important; --dsw-font-markdown-base-strong-font-family: ' + FONT_READING + ' !important; --dsw-font-markdown-base-italic: italic var(--dsh-content-font-size, 14px) / calc(24px + var(--dsh-content-font-delta, 0px)) ' + FONT_READING + ' !important; --dsw-font-markdown-base-italic-font-family: ' + FONT_READING + ' !important; --dsw-font-markdown-base-strong-italic: italic 600 var(--dsh-content-font-size, 14px) / calc(24px + var(--dsh-content-font-delta, 0px)) ' + FONT_READING + ' !important; --dsw-font-markdown-base-strong-italic-font-family: ' + FONT_READING + ' !important; --dsw-font-markdown-table: var(--dsh-content-font-size-secondary, 13px) / calc(22px + var(--dsh-content-font-delta-secondary, 0px)) ' + FONT_READING + ' !important; --dsw-font-markdown-table-font-family: ' + FONT_READING + ' !important; --dsw-font-markdown-table-head: 500 var(--dsh-content-font-size-secondary, 13px) / calc(22px + var(--dsh-content-font-delta-secondary, 0px)) ' + FONT_READING + ' !important; --dsw-font-markdown-table-head-font-family: ' + FONT_READING + ' !important; font-family: ' + FONT_READING + ' !important; }',
-		  '[class*="_markdown_"] :where(p, li, blockquote, td, th), [class$="_markdown"] :where(p, li, blockquote, td, th) { font-family: ' + FONT_READING + ' !important; }',
+		  // 同时绑定 CSS Modules 永久稳定 local 名 c('markdown')（同时覆盖单类 GRA1Wq_markdown、多类 GRA1Wq_markdown GRA1Wq_compact 与 Vite _markdown_）
+		  // 以及 AssistantMarkdown 锚点（0.2.2 XNZzAa / 0.3.0 bakhba），穿透子组件 `font: var(--dsw-font-markdown-base)` 简写覆盖。
+		  '.XNZzAa_root, .XNZzAa_body, .bakhba_root, .bakhba_body, ' + c('markdown') + ' { --dsw-font-family: ' + FONT_READING + ' !important; --dsw-font-markdown-base: var(--dsh-content-font-size, 14px) / calc(24px + var(--dsh-content-font-delta, 0px)) ' + FONT_READING + ' !important; --dsw-font-markdown-base-font-family: ' + FONT_READING + ' !important; --dsw-font-markdown-base-strong: 600 var(--dsh-content-font-size, 14px) / calc(24px + var(--dsh-content-font-delta, 0px)) ' + FONT_READING + ' !important; --dsw-font-markdown-base-strong-font-family: ' + FONT_READING + ' !important; --dsw-font-markdown-base-italic: italic var(--dsh-content-font-size, 14px) / calc(24px + var(--dsh-content-font-delta, 0px)) ' + FONT_READING + ' !important; --dsw-font-markdown-base-italic-font-family: ' + FONT_READING + ' !important; --dsw-font-markdown-base-strong-italic: italic 600 var(--dsh-content-font-size, 14px) / calc(24px + var(--dsh-content-font-delta, 0px)) ' + FONT_READING + ' !important; --dsw-font-markdown-base-strong-italic-font-family: ' + FONT_READING + ' !important; --dsw-font-markdown-table: var(--dsh-content-font-size-secondary, 13px) / calc(22px + var(--dsh-content-font-delta-secondary, 0px)) ' + FONT_READING + ' !important; --dsw-font-markdown-table-font-family: ' + FONT_READING + ' !important; --dsw-font-markdown-table-head: 500 var(--dsh-content-font-size-secondary, 13px) / calc(22px + var(--dsh-content-font-delta-secondary, 0px)) ' + FONT_READING + ' !important; --dsw-font-markdown-table-head-font-family: ' + FONT_READING + ' !important; font-family: ' + FONT_READING + ' !important; }',
+		  c('markdown') + ' :where(p, li, blockquote, td, th) { font-family: ' + FONT_READING + ' !important; }',
 		  // 输入卡片（兼容 macOS JZLxKW_card 与跨平台通用 card）：纯白卡片（input-major token）浮于略深主区
 		  // 上的对比由本组阴影承担：
 		  // 1) 边线 1/3 加粗加深（0.5px→0.67px，stroke #A89F8E）；
@@ -215,7 +226,7 @@ window.__ModuleLoader__.load({
 		  // 56px 折叠态窄轨（collapsed/rail），仅对展开态侧栏、目录树行距、图标、
 		  // 设置触发器与右侧对话正文列宽进行纵横同步等比缩放（同时兼容 macOS 与 Windows 构建）：
 		  '.kB3qhq_root, aside' + c('root') + ', ' + c('sidebarCol') + ' ' + c('root') + ' { --dsh-sidebar-inline-padding: calc(8px * var(--cb-scale, 1)) !important; --dsh-sidebar-row-padding: calc(12px * var(--cb-scale, 1)) !important; --dsh-sidebar-label-gap: calc(6px * var(--cb-scale, 1)) !important; }',
-		  '.kB3qhq_root, .kB3qhq_newSession, aside' + c('root') + ', ' + c('newSession') + ', ' + c('panelRow') + ', ' + c('panelLabel') + ' { font-size: calc(14px * var(--cb-scale, 1)) !important; }',
+		  '.kB3qhq_root, .kB3qhq_newSession, aside' + c('root') + ', ' + c('newSession') + ', ' + c('panelRow') + ', ' + c('panelLabel') + ', ' + c('panelTitle') + ' { font-size: calc(14px * var(--cb-scale, 1)) !important; }',
 		  '.kB3qhq_root:not(.kB3qhq_collapsed) .kB3qhq_logoRow, :not(' + c('collapsed') + ') > ' + c('logoRow') + ' { height: calc(60px * var(--cb-scale, 1)) !important; padding: calc(8px * var(--cb-scale, 1)) 0 calc(8px * var(--cb-scale, 1)) calc(8px * var(--cb-scale, 1)) !important; }',
 		  '[data-windows-titlebar] .kB3qhq_root:not(.kB3qhq_collapsed) .kB3qhq_logoRow, [data-windows-titlebar] :not(' + c('collapsed') + ') > ' + c('logoRow') + ' { height: calc(40px * var(--cb-scale, 1)) !important; padding-top: 0 !important; padding-bottom: 0 !important; }',
 		  '.kB3qhq_brandName, ' + c('brandName') + ' { font-size: calc(18px * var(--cb-scale, 1)) !important; line-height: calc(24px * var(--cb-scale, 1)) !important; height: calc(24px * var(--cb-scale, 1)) !important; }',
@@ -278,11 +289,11 @@ window.__ModuleLoader__.load({
 		  '.SJRB_q_trigger, .htuFrW_trigger, [data-composer-card] ' + c('modes') + ' ' + c('trigger') + ', [data-composer-card] ' + c('standardControls') + ' ' + c('trigger') + ':not(' + c('button') + ') { height: calc(28px * var(--cb-btn-scale, 1)) !important; min-height: calc(28px * var(--cb-btn-scale, 1)) !important; padding: 0 calc(4px * var(--cb-btn-scale, 1)) 0 calc(8px * var(--cb-btn-scale, 1)) !important; gap: calc(4px * var(--cb-btn-scale, 1)) !important; font-size: calc(13px * var(--cb-btn-scale, 1)) !important; line-height: calc(20px * var(--cb-btn-scale, 1)) !important; }',
 		  '.kKSgSq_chip, [data-composer-card] ' + c('modes') + ' ' + c('chip') + ', [data-composer-card] button' + c('chip') + ' { height: calc(28px * var(--cb-btn-scale, 1)) !important; min-height: calc(28px * var(--cb-btn-scale, 1)) !important; padding: 0 calc(8px * var(--cb-btn-scale, 1)) !important; gap: calc(4px * var(--cb-btn-scale, 1)) !important; font-size: calc(13px * var(--cb-btn-scale, 1)) !important; line-height: calc(20px * var(--cb-btn-scale, 1)) !important; }',
 		  '.JZLxKW_select, [data-composer-card] select' + c('select') + ' { height: calc(28px * var(--cb-btn-scale, 1)) !important; min-height: calc(28px * var(--cb-btn-scale, 1)) !important; padding: 0 calc(20px * var(--cb-btn-scale, 1)) 0 calc(8px * var(--cb-btn-scale, 1)) !important; font-size: calc(13px * var(--cb-btn-scale, 1)) !important; line-height: calc(20px * var(--cb-btn-scale, 1)) !important; max-width: calc(220px * var(--cb-btn-scale, 1)) !important; }',
-		  '._8tPydW_workspace, .ufIuna_seat, ' + c('heroWorkspaceRow') + ' ' + c('workspace') + ', ' + c('workspaceRow') + ' ' + c('workspace') + ', ' + c('heroWorkspaceRow') + ' ' + c('seat') + ' { height: calc(28px * var(--cb-btn-scale, 1)) !important; min-height: calc(28px * var(--cb-btn-scale, 1)) !important; padding: 0 calc(8px * var(--cb-btn-scale, 1)) !important; gap: calc(4px * var(--cb-btn-scale, 1)) !important; font-size: calc(13px * var(--cb-btn-scale, 1)) !important; line-height: calc(20px * var(--cb-btn-scale, 1)) !important; }',
-		  '.SJRB_q_trigger, [data-composer-card] ' + c('modes') + ' ' + c('trigger') + ' { max-width: calc(220px * var(--cb-btn-scale, 1)) !important; }',
-		  '.htuFrW_trigger, [data-composer-card] ' + c('standardControls') + ' ' + c('trigger') + ':not(' + c('button') + ') { max-width: calc(360px * var(--cb-btn-scale, 1)) !important; }',
-		  '.SJRB_q_triggerIcon svg, .htuFrW_triggerIcon, .kKSgSq_glyph, .kKSgSq_glyph svg, [data-composer-card] ' + c('triggerIcon') + ' svg, [data-composer-card] ' + c('modes') + ' ' + c('glyph') + ', [data-composer-card] ' + c('modes') + ' ' + c('glyph') + ' svg { width: calc(14px * var(--cb-btn-scale, 1)) !important; height: calc(14px * var(--cb-btn-scale, 1)) !important; }',
-		  '._8tPydW_folder, .ufIuna_seatIcon, ' + c('heroWorkspaceRow') + ' ' + c('folder') + ', ' + c('workspaceRow') + ' ' + c('folder') + ', ' + c('heroWorkspaceRow') + ' ' + c('seatIcon') + ' { width: calc(16px * var(--cb-btn-scale, 1)) !important; height: calc(16px * var(--cb-btn-scale, 1)) !important; }',
+		  '._8tPydW_workspace, .WOwLGG_workspace, .ufIuna_seat, .m2hUqa_seat, ._0knVEq_seat, .iWayQW_seat, ' + c('heroWorkspaceRow') + ' ' + c('workspace') + ', ' + c('workspaceRow') + ' ' + c('workspace') + ', ' + c('heroWorkspaceRow') + ' ' + c('seat') + ', [data-composer-card] ' + c('seat') + ' { height: calc(28px * var(--cb-btn-scale, 1)) !important; min-height: calc(28px * var(--cb-btn-scale, 1)) !important; padding: 0 calc(8px * var(--cb-btn-scale, 1)) !important; gap: calc(4px * var(--cb-btn-scale, 1)) !important; font-size: calc(13px * var(--cb-btn-scale, 1)) !important; line-height: calc(20px * var(--cb-btn-scale, 1)) !important; }',
+		  '.SJRB_q_trigger, ._86kJGG_trigger, [data-composer-card] ' + c('modes') + ' ' + c('trigger') + ', [data-composer-card] ' + c('seat') + ' { max-width: calc(220px * var(--cb-btn-scale, 1)) !important; }',
+		  '.htuFrW_trigger, ._9r0rkG_trigger, [data-composer-card] ' + c('standardControls') + ' ' + c('trigger') + ':not(' + c('button') + ') { max-width: calc(360px * var(--cb-btn-scale, 1)) !important; }',
+		  '.SJRB_q_triggerIcon svg, ._86kJGG_triggerIcon svg, .htuFrW_triggerIcon, ._9r0rkG_triggerIcon, .kKSgSq_glyph, .kKSgSq_glyph svg, .C7Zcma_glyph, .C7Zcma_glyph svg, [data-composer-card] ' + c('triggerIcon') + ' svg, [data-composer-card] ' + c('modes') + ' ' + c('glyph') + ', [data-composer-card] ' + c('modes') + ' ' + c('glyph') + ' svg { width: calc(14px * var(--cb-btn-scale, 1)) !important; height: calc(14px * var(--cb-btn-scale, 1)) !important; }',
+		  '._8tPydW_folder, .WOwLGG_folder, .ufIuna_seatIcon, .m2hUqa_seatIcon, ._0knVEq_seatIcon, .iWayQW_seatIcon, ' + c('heroWorkspaceRow') + ' ' + c('folder') + ', ' + c('workspaceRow') + ' ' + c('folder') + ', ' + c('heroWorkspaceRow') + ' ' + c('seatIcon') + ', [data-composer-card] ' + c('seatIcon') + ' { width: calc(16px * var(--cb-btn-scale, 1)) !important; height: calc(16px * var(--cb-btn-scale, 1)) !important; }',
 		  '.SJRB_q_chevron, .SJRB_q_chevron svg, .htuFrW_chevron, .htuFrW_chevron svg, .ufIuna_chevron, ._8tPydW_chevron, [data-composer-card] ' + c('chevron') + ', [data-composer-card] ' + c('chevron') + ' svg, ' + c('heroWorkspaceRow') + ' ' + c('chevron') + ', ' + c('workspaceRow') + ' ' + c('chevron') + ' { width: calc(12px * var(--cb-btn-scale, 1)) !important; height: calc(12px * var(--cb-btn-scale, 1)) !important; }',
 		  '.JZLxKW_add, [data-composer-card] ' + c('add') + ' { width: calc(28px * var(--cb-btn-scale, 1)) !important; height: calc(28px * var(--cb-btn-scale, 1)) !important; }',
 		  '.JZLxKW_add svg, [data-composer-card] ' + c('add') + ' svg { width: calc(14px * var(--cb-btn-scale, 1)) !important; height: calc(14px * var(--cb-btn-scale, 1)) !important; }',
@@ -323,29 +334,29 @@ window.__ModuleLoader__.load({
 		  '.kiGsTW_tabLabel, ' + c('viewTabs') + ' ' + c('tabLabel') + ' { max-width: calc(88px * var(--cb-btn-scale, 1)) !important; }',
 		  c('headerActions') + ' ' + c('trigger') + ', ' + c('headerUtilities') + ' ' + c('trigger') + ' { height: calc(28px * var(--cb-btn-scale, 1)) !important; font-size: calc(12px * var(--cb-btn-scale, 1)) !important; line-height: calc(18px * var(--cb-btn-scale, 1)) !important; }',
 		  c('inspectButton') + ' { font-size: calc(11px * var(--cb-btn-scale, 1)) !important; line-height: calc(16px * var(--cb-btn-scale, 1)) !important; }',
-		  'button' + c('button') + c('md') + ':is([class$="_36"], [class$="_46"], [class$="_56"], [class$="_68"], [class$="_primary"], [class$="_ghost"], [class$="_outline"], [class$="_toolbar"], ' + c('modalAction') + ', ' + c('footerAction') + ', ' + c('dialogButton') + ') { height: calc(36px * var(--cb-btn-scale, 1)) !important; font-size: calc(14px * var(--cb-btn-scale, 1)) !important; line-height: calc(22px * var(--cb-btn-scale, 1)) !important; }',
-		  'button' + c('button') + c('sm') + ':is([class$="_36"], [class$="_46"], [class$="_56"], [class$="_68"], [class$="_primary"], [class$="_ghost"], [class$="_outline"], [class$="_toolbar"]) { height: calc(28px * var(--cb-btn-scale, 1)) !important; font-size: calc(12px * var(--cb-btn-scale, 1)) !important; line-height: calc(18px * var(--cb-btn-scale, 1)) !important; }',
+		  'button' + c('button') + c('md') + ':is([class$="_36"], [class$="_46"], [class$="_56"], [class$="_68"], [class$="_md"], [class$="_primary"], [class$="_ghost"], [class$="_outline"], [class$="_toolbar"], ' + c('modalAction') + ', ' + c('footerAction') + ', ' + c('dialogButton') + ') { height: calc(36px * var(--cb-btn-scale, 1)) !important; font-size: calc(14px * var(--cb-btn-scale, 1)) !important; line-height: calc(22px * var(--cb-btn-scale, 1)) !important; }',
+		  'button' + c('button') + c('sm') + ':is([class$="_36"], [class$="_46"], [class$="_56"], [class$="_68"], [class$="_sm"], [class$="_primary"], [class$="_ghost"], [class$="_outline"], [class$="_toolbar"]) { height: calc(28px * var(--cb-btn-scale, 1)) !important; font-size: calc(12px * var(--cb-btn-scale, 1)) !important; line-height: calc(18px * var(--cb-btn-scale, 1)) !important; }',
 		  '._control_1ocp1_11 > ._tab_1ocp1_37, ' + c('control') + ':has(> ' + c('indicator') + ') > ' + c('tab') + ' { height: calc(28px * var(--cb-btn-scale, 1)) !important; padding-inline: calc(16px * var(--cb-btn-scale, 1)) !important; font-size: calc(13px * var(--cb-btn-scale, 1)) !important; line-height: calc(20px * var(--cb-btn-scale, 1)) !important; }',
 		  '._tabs_1lga9_1:not([data-size="sm"]) > ._tab_1lga9_1, ' + c('tabs') + ':has(> ' + c('indicator') + '):not([data-size="sm"]) > ' + c('tab') + ' { height: calc(34px * var(--cb-btn-scale, 1)) !important; padding-inline: calc(12px * var(--cb-btn-scale, 1)) !important; font-size: calc(14px * var(--cb-btn-scale, 1)) !important; line-height: calc(20px * var(--cb-btn-scale, 1)) !important; }',
 		  '._tabs_1lga9_1[data-size="sm"] > ._tab_1lga9_1, ' + c('tabs') + ':has(> ' + c('indicator') + ')[data-size="sm"] > ' + c('tab') + ' { height: calc(30px * var(--cb-btn-scale, 1)) !important; padding-inline: calc(12px * var(--cb-btn-scale, 1)) !important; font-size: calc(13px * var(--cb-btn-scale, 1)) !important; line-height: calc(18px * var(--cb-btn-scale, 1)) !important; }',
 		  '[role="tooltip"] { font-size: calc(13px * var(--cb-btn-scale, 1)) !important; line-height: calc(20px * var(--cb-btn-scale, 1)) !important; }',
 
 		  // 实体层次感补齐与交互加固（Stage 1 Hover → Stage 2 Active / Latched-Open 实体状态机）
-		  // 模块 1：全界面按钮与下拉触发器「双阶变色」状态机（使用 :where() 消除多重 :not() 优先级膨胀）
+		  // 模块 1：全界面按钮与下拉触发器「双阶变色」状态机（全面走 c(name) 兼容 0.3.0 <6char>_<local> 多类名与 0.2.2 Vite 格式）
 		  'button, [role="menuitem"], [role="menuitemradio"], [role="option"] { transition: background-color 0.1s ease, box-shadow 0.12s ease; }',
-		  'button[aria-haspopup][aria-expanded="true"]:not(:disabled), [role="button"][aria-haspopup][aria-expanded="true"]:not([aria-disabled="true"]), button:has([class$="_chevronOpen"], [class*="_chevronOpen "], [class*="_chevronOpen_"]), [class$="_trigger"][aria-expanded="true"]:not(:disabled), [class*="_trigger_"][aria-expanded="true"]:not(:disabled), button[class$="_pill"][aria-expanded="true"], button[class*="_pill_"][aria-expanded="true"], [class$="_selectorButton"][aria-expanded="true"], [class*="_selectorButton_"][aria-expanded="true"], [class$="_panelRow"][aria-expanded="true"], [class*="_panelRow_"][aria-expanded="true"], ' + c('projectRow') + c('menuOpen') + ', ' + c('sessionRow') + c('menuOpen') + ' { background-color: var(--dsw-alias-interactive-bg-active) !important; color: var(--dsw-alias-label-primary) !important; }',
+		  'button[aria-haspopup][aria-expanded="true"]:not(:disabled), [role="button"][aria-haspopup][aria-expanded="true"]:not([aria-disabled="true"]), button:has(' + c('chevronOpen') + '), ' + c('trigger') + '[aria-expanded="true"]:not(:disabled), button' + c('pill') + '[aria-expanded="true"], ' + c('selectorButton') + '[aria-expanded="true"], ' + c('panelRow') + '[aria-expanded="true"], ' + c('projectRow') + c('menuOpen') + ', ' + c('sessionRow') + c('menuOpen') + ' { background-color: var(--dsw-alias-interactive-bg-active) !important; color: var(--dsw-alias-label-primary) !important; }',
 		  'button:not(:disabled):where(:not([class*="_primary"], [class*="_sendButton"], [class*="_add"], [class*="_newSession"], [class*="_chip"])):active, [role="menuitem"]:not(:disabled):active, [role="menuitemradio"]:not(:disabled):active, [role="option"]:not(:disabled):active, ' + c('projectRow') + ':active, ' + c('sessionRow') + ':active, ' + c('panelRow') + ':active { background-color: var(--dsw-alias-interactive-bg-active) !important; }',
-		  '[class$="_chip"]:not(:disabled):active, [class*="_chip_"]:not(:disabled):active { background-color: rgba(217, 119, 87, 0.24) !important; }',
-		  '.JZLxKW_add, ' + c('add') + ' { background-color: var(--dsw-specific-selector) !important; box-shadow: inset 0 0 0 0.5px rgba(44, 43, 41, 0.08) !important; }',
-		  '.JZLxKW_add:hover:not(:disabled), ' + c('add') + ':hover:not(:disabled) { background-color: #E0D8CA !important; }',
-		  '.JZLxKW_add:active:not(:disabled), .JZLxKW_add[aria-expanded="true"], ' + c('add') + ':active:not(:disabled), ' + c('add') + '[aria-expanded="true"] { background-color: #D2C8B8 !important; box-shadow: inset 0 1px 2px rgba(44, 43, 41, 0.12) !important; }',
-		  '[class*="_primary_"]:not(:disabled):active, [class$="_primary"]:not(:disabled):active, [class$="_sendButton"]:not(:disabled):active, [class*="_sendButton_"]:not(:disabled):active { background-color: #B35B3E !important; }',
-		  '[class*="_outline_"]:not(:disabled):active, [class$="_outline"]:not(:disabled):active, [class*="_toolbar_"]:not(:disabled):active, [class$="_toolbar"]:not(:disabled):active, [class$="_inspectButton"]:not(:disabled):active, [class*="_inspectButton_"]:not(:disabled):active { background-color: var(--dsw-alias-interactive-bg-active) !important; }',
+		  c('chip') + ':not(:disabled):active { background-color: rgba(217, 119, 87, 0.24) !important; }',
+		  '.JZLxKW_add, .GRgSLq_add, ' + c('add') + ' { background-color: var(--dsw-specific-selector) !important; box-shadow: inset 0 0 0 0.5px rgba(44, 43, 41, 0.08) !important; }',
+		  '.JZLxKW_add:hover:not(:disabled), .GRgSLq_add:hover:not(:disabled), ' + c('add') + ':hover:not(:disabled) { background-color: #E0D8CA !important; }',
+		  '.JZLxKW_add:active:not(:disabled), .JZLxKW_add[aria-expanded="true"], .GRgSLq_add:active:not(:disabled), .GRgSLq_add[aria-expanded="true"], ' + c('add') + ':active:not(:disabled), ' + c('add') + '[aria-expanded="true"] { background-color: #D2C8B8 !important; box-shadow: inset 0 1px 2px rgba(44, 43, 41, 0.12) !important; }',
+		  c('primary') + ':not(:disabled):active, ' + c('sendButton') + ':not(:disabled):active { background-color: #B35B3E !important; }',
+		  c('outline') + ':not(:disabled):active, ' + c('toolbar') + ':not(:disabled):active, ' + c('inspectButton') + ':not(:disabled):active { background-color: var(--dsw-alias-interactive-bg-active) !important; }',
 
 		  // 模块 2：下拉菜单与浮层卡片实体立体感（覆盖全部 [data-menu-material="translucent"]，并排除全屏设置模态框）
-		  '[data-menu-material="translucent"], [class*="_surface_"][role="menu"], [class*="_surface_"][role="group"], [class*="_list_"][role="menu"], .htuFrW_menu, [class$="_menu"][role="menu"], [class$="_menu"][role="group"], .mR10tW_panel, [class$="_panel"][role="dialog"]:not([aria-modal="true"]):not([data-shortcut-modal]), [class*="_panel_"][role="dialog"]:not([aria-modal="true"]):not([data-shortcut-modal]) { --dsw-elevation-stroke-color: #C5BCAE !important; box-shadow: 0 0 0 0.75px #C5BCAE, 0 4px 12px -2px rgba(44, 43, 41, 0.08), 0 14px 32px -4px rgba(44, 43, 41, 0.12) !important; }',
-		  '[class*="_surface_"] > [class*="_material_"], [class$="_surface"] > [class$="_material"] { background: #FFFFFF !important; }',
-		  '[class*="_list_"] [class*="_footer_"], [class$="_list"] [class$="_footer"], [class*="_list_"] [role="separator"], [class$="_list"] [role="separator"] { border-color: #E2DDD2 !important; }',
+		  '[data-menu-material="translucent"], ' + c('surface') + '[role="menu"], ' + c('surface') + '[role="group"], ' + c('list') + '[role="menu"], .htuFrW_menu, ._9r0rkG_menu, ' + c('menu') + '[role="menu"], ' + c('menu') + '[role="group"], .mR10tW_panel, .A6Bq1a_panel, .xXe6ja_panel, ' + c('panel') + '[role="dialog"]:not([aria-modal="true"]):not([data-shortcut-modal]) { --dsw-elevation-stroke-color: #C5BCAE !important; box-shadow: 0 0 0 0.75px #C5BCAE, 0 4px 12px -2px rgba(44, 43, 41, 0.08), 0 14px 32px -4px rgba(44, 43, 41, 0.12) !important; }',
+		  c('surface') + ' > ' + c('material') + ' { background: #FFFFFF !important; }',
+		  c('list') + ' ' + c('footer') + ', ' + c('list') + ' [role="separator"] { border-color: #E2DDD2 !important; }',
 
 		  // 模块 3：左侧边栏「新建会话」主按钮与「悬停 vs 选中 vs 按下」三态分层
 		  '.kB3qhq_root:not(.kB3qhq_collapsed) .kB3qhq_newSession, ' + c('root') + ':not(' + c('collapsed') + ') ' + c('newSession') + ' { background: #FAF7F2 !important; border: 0.5px solid #CFC8B8 !important; box-shadow: 0 1px 2px rgba(44, 43, 41, 0.05), inset 0 1px 0 rgba(255, 255, 255, 0.7) !important; }',
@@ -354,16 +365,16 @@ window.__ModuleLoader__.load({
 		  '.JoiKIa_sessionRow.JoiKIa_selected, .kB3qhq_panelEntryActive, ' + c('sessionRow') + c('selected') + ', ' + c('panelEntryActive') + ', [data-row-key^="session:"][aria-selected="true"] { background-color: rgba(48, 42, 34, 0.115) !important; font-weight: 500 !important; box-shadow: inset 0 0 0 0.5px rgba(44, 43, 41, 0.07) !important; }',
 		  '.JoiKIa_sessionRow.JoiKIa_selected:hover, .kB3qhq_panelEntryActive:hover, ' + c('sessionRow') + c('selected') + ':hover, ' + c('panelEntryActive') + ':hover, [data-row-key^="session:"][aria-selected="true"]:hover { background-color: var(--dsw-alias-interactive-bg-active) !important; }',
 
-		  // 模块 4：Markdown 代码块、工具调用卡片与终端块实体框线
-		  '.md-code-block, [class*="_block_"]:has(> [class*="_bannerWrap_"]) { border: 0.5px solid var(--dsw-alias-border-l2) !important; box-shadow: 0 1px 3px rgba(44, 43, 41, 0.03) !important; }',
-		  '[class*="_banner_"] { border-bottom: 0.5px solid var(--dsw-alias-border-l2) !important; }',
-		  '[class*="_row_"][data-expandable] { border-radius: 6px; padding-inline: 4px; margin-inline: -4px; transition: background-color 0.12s ease; }',
-		  '[class*="_row_"][data-expandable]:hover { background-color: rgba(48, 42, 34, 0.05); }',
-		  '[class*="_row_"][data-expandable]:active { background-color: rgba(48, 42, 34, 0.11); }',
+		  // 模块 4：Markdown 代码块、工具调用卡片与终端块实体框线（全面走 c(name) 兼容 0.3.0 AhNOcG_block / WnIAvG_row）
+		  '.md-code-block, ' + c('block') + ':has(> ' + c('bannerWrap') + ') { border: 0.5px solid var(--dsw-alias-border-l2) !important; box-shadow: 0 1px 3px rgba(44, 43, 41, 0.03) !important; }',
+		  c('banner') + ' { border-bottom: 0.5px solid var(--dsw-alias-border-l2) !important; }',
+		  c('row') + '[data-expandable] { border-radius: 6px; padding-inline: 4px; margin-inline: -4px; transition: background-color 0.12s ease; }',
+		  c('row') + '[data-expandable]:hover { background-color: rgba(48, 42, 34, 0.05); }',
+		  c('row') + '[data-expandable]:active { background-color: rgba(48, 42, 34, 0.11); }',
 
-		  // 模块 5：分段控制器滑块与用户消息气泡实体边线
-		  '[class*="_control_"] > [class*="_indicator_"], [class*="_tabs_"] > [class*="_indicator_"] { background: #FFFFFF !important; box-shadow: 0 0 0 0.5px #CFC8B8, 0 1px 3px rgba(44, 43, 41, 0.08) !important; }',
-		  '[class*="_bubble_"]:not([role="tooltip"]) { border: 0.5px solid #E2DACB !important; box-shadow: 0 1px 2px rgba(44, 43, 41, 0.03) !important; }',
+		  // 模块 5：分段控制器滑块与用户消息气泡实体边线（全面走 c(name) 兼容 0.3.0 VgtyVW / _095geW / _0b_jRq_bubble）
+		  c('control') + ' > ' + c('indicator') + ', ' + c('tabs') + ' > ' + c('indicator') + ' { background: #FFFFFF !important; box-shadow: 0 0 0 0.5px #CFC8B8, 0 1px 3px rgba(44, 43, 41, 0.08) !important; }',
+		  c('bubble') + ':not([role="tooltip"]) { border: 0.5px solid #E2DACB !important; box-shadow: 0 1px 2px rgba(44, 43, 41, 0.03) !important; }',
 
 		  // Phase C：流式状态栏 Claude 橙色系与摆动鲸鱼大幅慢速摇摆
 		  // 1. 流式状态栏橙色加固
@@ -395,16 +406,16 @@ window.__ModuleLoader__.load({
 		  '[data-menu-material="translucent"]:not(.cb-exit-ghost) { --dsh-menu-enter: 185ms !important; --dsh-menu-dismiss: 145ms !important; transform-origin: center top; animation: cb-popup-enter-down 185ms cubic-bezier(0.16, 1, 0.3, 1) both !important; will-change: transform, opacity; }',
 
 		  // 4. 上拉卡片（底部权限选择、模型选择、/与@指令弹窗、用量统计等，排除全屏设置模态框）
-		  '[data-menu-material="translucent"][data-anchor-side="top"]:not(.cb-exit-ghost), [data-menu-material="translucent"][data-trigger-menu]:not(.cb-exit-ghost), [data-menu-material="translucent"].htuFrW_menu:not(.cb-exit-ghost), [data-menu-material="translucent"].m00Doa_card:not(.cb-exit-ghost), [data-menu-material="translucent"][class*="_sideTop"]:not(.cb-exit-ghost), .mR10tW_panel:not(.cb-exit-ghost), [class$="_panel"][role="dialog"]:not([aria-modal="true"]):not([data-shortcut-modal]):not(.cb-exit-ghost), [class*="_panel_"][role="dialog"]:not([aria-modal="true"]):not([data-shortcut-modal]):not(.cb-exit-ghost) { transform-origin: center bottom !important; animation: cb-popup-enter-up 185ms cubic-bezier(0.16, 1, 0.3, 1) both !important; will-change: transform, opacity; }',
+		  '[data-menu-material="translucent"][data-anchor-side="top"]:not(.cb-exit-ghost), [data-menu-material="translucent"][data-trigger-menu]:not(.cb-exit-ghost), [data-menu-material="translucent"].htuFrW_menu:not(.cb-exit-ghost), [data-menu-material="translucent"]._9r0rkG_menu:not(.cb-exit-ghost), [data-menu-material="translucent"].m00Doa_card:not(.cb-exit-ghost), [data-menu-material="translucent"]' + c('sideTop') + ':not(.cb-exit-ghost), .mR10tW_panel:not(.cb-exit-ghost), .A6Bq1a_panel:not(.cb-exit-ghost), .xXe6ja_panel:not(.cb-exit-ghost), ' + c('panel') + '[role="dialog"]:not([aria-modal="true"]):not([data-shortcut-modal]):not(.cb-exit-ghost) { transform-origin: center bottom !important; animation: cb-popup-enter-up 185ms cubic-bezier(0.16, 1, 0.3, 1) both !important; will-change: transform, opacity; }',
 
 		  // 5. 解决 MenuSurface 原版对子元素的重复动画叠加与原生 dismiss 动画
 		  '[data-menu-material="translucent"][data-menu-phase="enter"] > * { animation: none !important; }',
 		  '[data-menu-material="translucent"][data-menu-phase="dismiss"] { animation: cb-popup-exit-down 145ms cubic-bezier(0.32, 0, 0.2, 1) both !important; pointer-events: none !important; }',
 		  '[data-menu-material="translucent"][data-menu-phase="dismiss"] > * { animation: none !important; }',
 
-		  // 6. 浮现预览卡片 HoverCard（对齐 PREVIEW_FADE_MS = 100ms 卸载窗口）与 Tooltip
-		  '[style*="--dsh-hover-preview-fade"]:not(.cb-exit-ghost), ._card_l6gf9_9:not(.cb-exit-ghost) { --dsh-hover-preview-fade: 150ms !important; transform-origin: left center; animation: cb-hovercard-enter 195ms cubic-bezier(0.16, 1, 0.3, 1) both !important; will-change: transform, opacity; }',
-		  '[style*="--dsh-hover-preview-fade"][data-closing], ._card_l6gf9_9[data-closing] { animation: cb-hovercard-exit 100ms cubic-bezier(0.32, 0, 0.2, 1) both !important; pointer-events: none !important; }',
+		  // 6. 浮现预览卡片 HoverCard（对齐 PREVIEW_FADE_MS = 100ms 卸载窗口；含 0.2.2 _card_l6gf9_9、0.3.0 Win KGxpjW_card、0.3.0 macOS ymhpQG_card）与 Tooltip
+		  '[style*="--dsh-hover-preview-fade"]:not(.cb-exit-ghost), ._card_l6gf9_9:not(.cb-exit-ghost), .KGxpjW_card:not(.cb-exit-ghost), .ymhpQG_card:not(.cb-exit-ghost) { --dsh-hover-preview-fade: 150ms !important; transform-origin: left center; animation: cb-hovercard-enter 195ms cubic-bezier(0.16, 1, 0.3, 1) both !important; will-change: transform, opacity; }',
+		  '[style*="--dsh-hover-preview-fade"][data-closing], ._card_l6gf9_9[data-closing], .KGxpjW_card[data-closing], .ymhpQG_card[data-closing] { animation: cb-hovercard-exit 100ms cubic-bezier(0.32, 0, 0.2, 1) both !important; pointer-events: none !important; }',
 		  '[role="tooltip"]:not(.cb-exit-ghost) { animation-duration: 175ms !important; animation-timing-function: cubic-bezier(0.16, 1, 0.3, 1) !important; }',
 
 		  // 7. 离场残影容器（.cb-exit-ghost）样式
@@ -412,7 +423,7 @@ window.__ModuleLoader__.load({
 		  '.cb-exit-ghost[data-cb-exit-dir="up"] { transform-origin: center bottom !important; animation: cb-popup-exit-up 145ms cubic-bezier(0.32, 0, 0.2, 1) both !important; }',
 		  '.cb-exit-ghost[data-cb-exit-dir="down"] { transform-origin: center top !important; animation: cb-popup-exit-down 145ms cubic-bezier(0.32, 0, 0.2, 1) both !important; }',
 		  '.cb-exit-ghost[data-cb-exit-dir="hovercard"] { transform-origin: left center !important; animation: cb-hovercard-exit 145ms cubic-bezier(0.32, 0, 0.2, 1) both !important; }',
-		  '@media (prefers-reduced-motion: reduce) { [data-menu-material="translucent"], [style*="--dsh-hover-preview-fade"], ._card_l6gf9_9, .mR10tW_panel, .cb-exit-ghost { animation-duration: 0ms !important; } }'
+		  '@media (prefers-reduced-motion: reduce) { [data-menu-material="translucent"], [style*="--dsh-hover-preview-fade"], ._card_l6gf9_9, .KGxpjW_card, .ymhpQG_card, .mR10tW_panel, .A6Bq1a_panel, .xXe6ja_panel, .cb-exit-ghost { animation-duration: 0ms !important; } }'
 		].filter(Boolean).join('\n');
 
 		var PLUGIN_ID = 'chuanban-dsh-theme';
@@ -597,7 +608,7 @@ window.__ModuleLoader__.load({
 		  ctx.effect(function () {
 		    if (typeof document === 'undefined' || typeof MutationObserver === 'undefined') return;
 
-		    var FLOAT_SELECTOR = '[data-menu-material="translucent"]:not(.cb-exit-ghost), [style*="--dsh-hover-preview-fade"]:not(.cb-exit-ghost), ._card_l6gf9_9:not(.cb-exit-ghost), .mR10tW_panel:not(.cb-exit-ghost), [class$="_panel"][role="dialog"]:not([aria-modal="true"]):not([data-shortcut-modal]):not(.cb-exit-ghost), [class*="_panel_"][role="dialog"]:not([aria-modal="true"]):not([data-shortcut-modal]):not(.cb-exit-ghost)';
+		    var FLOAT_SELECTOR = '[data-menu-material="translucent"]:not(.cb-exit-ghost), [style*="--dsh-hover-preview-fade"]:not(.cb-exit-ghost), ._card_l6gf9_9:not(.cb-exit-ghost), .KGxpjW_card:not(.cb-exit-ghost), .ymhpQG_card:not(.cb-exit-ghost), .mR10tW_panel:not(.cb-exit-ghost), .A6Bq1a_panel:not(.cb-exit-ghost), .xXe6ja_panel:not(.cb-exit-ghost), ' + c('panel') + '[role="dialog"]:not([aria-modal="true"]):not([data-shortcut-modal]):not(.cb-exit-ghost)';
 		    var rectCache = typeof WeakMap !== 'undefined' ? new WeakMap() : null;
 		    var hasActiveCards = false;
 		    var hoverSnapRaf = null;
@@ -606,8 +617,8 @@ window.__ModuleLoader__.load({
 
 		    function getDirection(el) {
 		      try {
-		        if (el.matches && el.matches('[style*="--dsh-hover-preview-fade"], ._card_l6gf9_9')) return 'hovercard';
-		        if (el.matches && el.matches('[data-anchor-side="top"], [data-trigger-menu], .htuFrW_menu, .m00Doa_card, [class*="_sideTop"], .mR10tW_panel, [class$="_panel"][role="dialog"]:not([aria-modal="true"]):not([data-shortcut-modal]), [class*="_panel_"][role="dialog"]:not([aria-modal="true"]):not([data-shortcut-modal])')) return 'up';
+		        if (el.matches && el.matches('[style*="--dsh-hover-preview-fade"], ._card_l6gf9_9, .KGxpjW_card, .ymhpQG_card')) return 'hovercard';
+		        if (el.matches && el.matches('[data-anchor-side="top"], [data-trigger-menu], .htuFrW_menu, ._9r0rkG_menu, .m00Doa_card, ' + c('sideTop') + ', .mR10tW_panel, .A6Bq1a_panel, .xXe6ja_panel, ' + c('panel') + '[role="dialog"]:not([aria-modal="true"]):not([data-shortcut-modal])')) return 'up';
 		      } catch (_) {}
 		      return 'down';
 		    }

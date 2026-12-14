@@ -50,7 +50,7 @@ dsh plugin --profile web add https://github.com/Anarcadia/chuanban-dsh-theme/rel
 > [!TIP]
 > **✨ 西文主力字体已内嵌（开箱即用），可选安装中文等宽字体包**：
 > - **无需手动装字体即可生效**：自 `v0.1.1` 起，插件已通过 WOFF2 Base64 内嵌 **Anthropic Sans Web / Anthropic Serif Web / Anthropic Mono Web** 三款可变字体（`wght 300..800`，共约 358 KB），Windows 与 macOS 用户通过上方链接安装后即可直接呈现原汁原味的 Claude Desktop 西文与数字排版。
-> - **可选中文等宽字体包（用于代码块 1:2 中西文严格对齐）**：若希望代码块与终端获得 `Sarasa Mono Slab SC`（等距更纱黑体 Slab SC）中文等宽排版，可按需下载安装 **[📦 字体包（Google Drive 公开分享）](https://drive.google.com/drive/folders/1NX92SgVUqtSjWg6bt6sIJXy-cn7J_boC?usp=drive_link)**。
+> - **可选中文等宽字体包（用于代码块 1:2 中西文严格对齐）**：若希望代码块与终端获得 `Sarasa Mono Slab SC`（等距更纱黑体 Slab SC）中文等宽排版，可按需下载安装 **[📦 更纱拆分包（Cloudflare R2 直链）](https://img.chuanban.cc/fonts/chuanban-suite/Windows-Sarasa-Split-SC-TTF-v1.0.43.zip)** / **[GitHub Release 镜像](https://github.com/Anarcadia/chuanban-antigravity-theme-patch/releases/tag/fonts-sarasa-v1.0.43)**（备用：[Google Drive 公开分享](https://drive.google.com/drive/folders/1NX92SgVUqtSjWg6bt6sIJXy-cn7J_boC?usp=drive_link)）。
 > - **注意检查 DSH 外观自定义字体项**：若你此前在 DSH「**设置 → 外观 → 字体**」中手动填写过自定义字体名（如 `Segoe UI`），DSH 会在 `:root` 上注入高优先级内联 `--dsh-font-sans / --dsh-font-mono` 覆盖皮肤的 UI 与代码字体栈。请将该自定义字体输入框清空恢复默认，以使皮肤三层字体栈完整生效。
 
 ---
@@ -83,7 +83,7 @@ dsh plugin --profile web add https://github.com/Anarcadia/chuanban-dsh-theme/rel
 ```sh
 python3 scripts/build-fonts.py   # （仅更新字体时）将 Anthropic 可变 TTF 转为 WOFF2 内嵌模块
 npm run build                    # 打包生成 lazy-CJS 格式的 dist/client.js 与 dist/index.js
-npm test                         # 运行 87 项自动化校验（Bundle 结构 / 80 个 token 形状 / 跨平台规则 / 内嵌 WOFF2 字体）
+npm test                         # 运行 91 项自动化校验（Bundle 结构 / 91 个 token 形状 / 跨平台规则 / 内嵌 WOFF2 字体）
 npm run install-desktop          # 符号链接注册进本机 ~/.dsh/profiles/desktop（供本地开发调试）
 ```
 
@@ -98,6 +98,8 @@ npm run install-desktop          # 符号链接注册进本机 ~/.dsh/profiles/d
 
 ## 版本更新记录 (Changelog)
 
+- **`v0.1.3`（2026-12-14）**
+  - **DeepSeek Harness `0.3.0-rc.2` 双端漂移全量修复**：补齐 11 项 0.3.0 新增冷蓝/深色渗出 Token（80 → 91，含 `--dsw-alias-brand-primary-new-colorprimary-new-color`、`--dsw-alias-trajectory-accent`、`--dsw-alias-label-primary-foreground` 等）；新增全局 `accent-color: #D97757` 中和表单控件蓝；模块 1/2/4/5 全量升级跨平台 `c(localName)` 兼容 0.3.0 `<6char>_<local>` 类名格式；补齐 `Button` `_md`/`_sm` 类序、输入卡预设胶囊 `AgentPresetComposerSeat`（Win `._0knVEq_seat` / macOS `.iWayQW_seat`）、侧栏 `panelTitle` 与双端 HoverCard 锚点（Win `.KGxpjW_card` / macOS `.ymhpQG_card`），Windows 与 macOS 双端 `91/91` 自检与实机浏览器全绿。
 - **`v0.1.2`（2026-11-14）**
   - **新增按钮与弹出菜单等比例适量缩放（`--cb-btn-scale`）**：跟随外观字号档位同步缩放输入框底栏胶囊（「完全权限」、模型选择器、「计划」、附件 `+`、发送按钮）、欢迎页工作区/预设胶囊、弹出菜单（「设置 / 意见反馈 / 退出登录」、右键菜单、指令菜单）及顶栏视图标签，区分四档菜单密度并保护多行特殊按钮与折叠态窄轨。
 - **`v0.1.1`（2026-11-14）**
